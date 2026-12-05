@@ -22,8 +22,8 @@ export type QuizAction =
   | { type: 'START_QUIZ' }
   | { type: 'ANSWER_QUESTION'; letterSegment: string; raw: string }
   | { type: 'RECORD_DWELL'; index: number; seconds: number }
-  | { type: 'NEXT_QUESTION' }
-  | { type: 'PREVIOUS_QUESTION' }
+  | { type: 'NEXT_QUESTION'; dwellSeconds?: number }
+  | { type: 'PREVIOUS_QUESTION'; dwellSeconds?: number }
   | { type: 'SHOW_SCORE' }
   | { type: 'SHOW_LETTER' }
   | { type: 'SHOW_VALENTINE' }
@@ -32,4 +32,4 @@ export type QuizAction =
   | { type: 'MARK_YES_CLICKED' }
   | { type: 'RESTORE_STATE'; state: QuizState }
   | { type: 'SHOW_GAME' }
-  | { type: 'NAVIGATE_TO'; step: Step; questionIndex: number };
+  | { type: 'NAVIGATE_TO'; step: Step; questionIndex: number; dwellSeconds?: number };

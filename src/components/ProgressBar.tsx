@@ -22,10 +22,10 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({ current, total }) => {
 
         <div className="relative h-3 sm:h-4 bg-gray-200 rounded-full overflow-hidden shadow-inner">
           <div
-            className="absolute inset-y-0 left-0 bg-gradient-to-r from-rose-400 via-pink-500 to-rose-500 rounded-full transition-all duration-500 ease-out shadow-lg"
-            style={{ width: `${percentage}%` }}
+            className="absolute inset-0 bg-gradient-to-r from-rose-400 via-pink-500 to-rose-500 rounded-full origin-left transition-transform duration-300 ease-out shadow-lg"
+            style={{ transform: `scaleX(${percentage / 100})` }}
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent animate-pulse" />
+            <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent" />
           </div>
         </div>
 

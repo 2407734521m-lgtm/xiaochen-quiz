@@ -1,4 +1,4 @@
-import { useReducer, useEffect, useRef, useCallback } from 'react';
+import { useReducer, useEffect, useRef, useCallback, useMemo } from 'react';
 import { IntroScreen } from './components/IntroScreen';
 import { QuestionCard } from './components/QuestionCard';
 import { MultipleChoiceQuestion } from './components/MultipleChoiceQuestion';
@@ -76,26 +76,38 @@ function quizReducer(state: QuizState, action: QuizAction): QuizState {
       };
     }
 
-    case 'NEXT_QUESTION':
+    case 'NEXT_QUESTION': {
+      // 停留秒数随切题一次写入，避免 RECORD_DWELL + NEXT 两次 dispatch 造成两次整树渲染
+      const dwell = action.dwellSeconds
+        ? (() => { const d = [...state.dwellSeconds]; d[state.questionIndex] = (d[state.questionIndex] ?? 0) + action.dwellSeconds!; return d; })()
+        : state.dwellSeconds;
       if (state.questionIndex < questions.length - 1) {
         return {
           ...state,
+          dwellSeconds: dwell,
           questionIndex: state.questionIndex + 1,
         };
       }
       return {
         ...state,
+        dwellSeconds: dwell,
         step: 'score',
       };
+    }
 
-    case 'PREVIOUS_QUESTION':
+    case 'PREVIOUS_QUESTION': {
       if (state.questionIndex > 0) {
+        const dwell = action.dwellSeconds
+          ? (() => { const d = [...state.dwellSeconds]; d[state.questionIndex] = (d[state.questionIndex] ?? 0) + action.dwellSeconds!; return d; })()
+          : state.dwellSeconds;
         return {
           ...state,
+          dwellSeconds: dwell,
           questionIndex: state.questionIndex - 1,
         };
       }
       return state;
+    }
 
     case 'SHOW_SCORE':
       return {
@@ -139,12 +151,17 @@ function quizReducer(state: QuizState, action: QuizAction): QuizState {
         submitted: action.state.submitted ?? false,
       };
 
-    case 'NAVIGATE_TO':
+    case 'NAVIGATE_TO': {
+      const dwell = action.dwellSeconds
+        ? (() => { const d = [...state.dwellSeconds]; d[state.questionIndex] = (d[state.questionIndex] ?? 0) + action.dwellSeconds!; return d; })()
+        : state.dwellSeconds;
       return {
         ...state,
+        dwellSeconds: dwell,
         step: action.step,
         questionIndex: action.questionIndex,
       };
+    }
 
     default:
       return state;
@@ -236,13 +253,14 @@ export default function App() {
     markBusy(650);
   }, [state.step, state.questionIndex, markBusy]);
 
-  /** 离开当前题时累加停留秒数 */
-  const recordDwell = () => {
+  /** 离开当前题时计算停留秒数，随切题 action 一次写入（只触发一次渲染） */
+  const takeDwell = (): number | undefined => {
     if (state.step === 'question' && questionEnteredAtRef.current !== null) {
       const seconds = (Date.now() - questionEnteredAtRef.current) / 1000;
-      dispatch({ type: 'RECORD_DWELL', index: state.questionIndex, seconds });
       questionEnteredAtRef.current = Date.now();
+      return seconds;
     }
+    return undefined;
   };
 
   // 每答一题（或停留更新）就存一次进度，模拟「未答完也可查」
@@ -311,27 +329,38 @@ export default function App() {
 
   const handleBack = () => {
     markBusy(600);
-    recordDwell();
-    dispatch({ type: 'PREVIOUS_QUESTION' });
+    dispatch({ type: 'PREVIOUS_QUESTION', dwellSeconds: takeDwell() });
   };
 
   const handleAdvance = () => {
     markBusy(600);
-    recordDwell();
-    dispatch({ type: 'NEXT_QUESTION' });
+    dispatch({ type: 'NEXT_QUESTION', dwellSeconds: takeDwell() });
   };
 
-  const handleJourneyNavigate = (step: 'intro' | 'question' | 'score' | 'letter' | 'valentine') => {
-    markBusy(600);
-    recordDwell();
-    if (step === 'question') {
-      dispatch({ type: 'NAVIGATE_TO', step: 'question', questionIndex: questions.length - 1 });
-    } else {
-      dispatch({ type: 'NAVIGATE_TO', step, questionIndex: 0 });
-    }
-  };
+  const stepRef = useRef(state.step);
+  stepRef.current = state.step;
+  const handleJourneyNavigate = useCallback(
+    (step: 'intro' | 'question' | 'score' | 'letter' | 'valentine') => {
+      markBusy(600);
+      const dwellSeconds =
+        stepRef.current === 'question' && questionEnteredAtRef.current !== null
+          ? (Date.now() - questionEnteredAtRef.current) / 1000
+          : undefined;
+      if (dwellSeconds !== undefined) questionEnteredAtRef.current = Date.now();
+      if (step === 'question') {
+        dispatch({ type: 'NAVIGATE_TO', step: 'question', questionIndex: questions.length - 1, dwellSeconds });
+      } else {
+        dispatch({ type: 'NAVIGATE_TO', step, questionIndex: 0, dwellSeconds });
+      }
+    },
+    [markBusy],
+  );
 
   const journeyNav = state.reachedEnd ? handleJourneyNavigate : undefined;
+  const journeyProgress = useMemo(
+    () => ({ current: state.questionIndex + 1, total: questions.length }),
+    [state.questionIndex],
+  );
 
   const currentQuestion = questions[state.questionIndex];
   const currentAnswer = state.answers[state.questionIndex] ?? null;
@@ -367,7 +396,7 @@ export default function App() {
   if (state.step === 'question' && currentQuestion) {
     return (
       <div className="min-h-screen flex flex-col animate-[slideUp_0.4s_ease-in] relative">
-        <JourneyIndicator currentStep={state.step} onNavigate={journeyNav} progress={{ current: state.questionIndex + 1, total: questions.length }} />
+        <JourneyIndicator currentStep={state.step} onNavigate={journeyNav} progress={journeyProgress} />
 
         <QuestionCard
           questionText={currentQuestion.question}

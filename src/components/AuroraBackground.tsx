@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import { useLiteMode } from '../hooks/useLiteMode';
 
 interface AuroraBackgroundProps {
   /** 三个光晕色（hex），来自 questionVariants 的 aurora 字段 */
@@ -11,6 +12,32 @@ interface AuroraBackgroundProps {
  */
 export const AuroraBackground: React.FC<AuroraBackgroundProps> = memo(({ colors }) => {
   const [c1, c2, c3] = colors;
+  const lite = useLiteMode();
+
+  // Lite 路径：静态多层 radial-gradient 一次绘制完成，无 blur filter、无动画、
+  // 无 SVG 噪点滤镜；色斑位置与桌面版一致，观感接近但零逐帧成本。
+  // 三级降级：Lite 下极光颜色固定为玫瑰系，不随题目 variant 变化——
+  // 否则每切一题整屏渐变都要重绘；每题的色彩变化由卡片色调与标题渐变保留。
+  if (lite) {
+    const [lc1, , lc3] = ['#fda4af', '#f9a8d4', '#fecdd3'] as [string, string, string];
+    void c1; void c2; void c3;
+    return (
+      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div
+          className="absolute inset-0 opacity-90 dark:opacity-45"
+          style={{
+            background: [
+              `radial-gradient(60% 45% at 18% 10%, ${lc1} 0%, transparent 70%)`,
+              `radial-gradient(65% 50% at 55% 95%, ${lc3} 0%, transparent 72%)`,
+            ].join(', '),
+          }}
+        />
+        <div className="absolute top-[12%] left-[7%] text-rose-300 opacity-25 dark:opacity-10 text-5xl">💕</div>
+        <div className="absolute bottom-[16%] right-[8%] text-pink-300 opacity-25 dark:opacity-10 text-4xl">💖</div>
+      </div>
+    );
+  }
+
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
       <div

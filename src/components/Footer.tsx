@@ -1,6 +1,7 @@
+import { memo } from 'react';
 import { config, getNames } from '../../config/config';
 
-export function Footer() {
+export const Footer = memo(function Footer() {
   const { recipientName, senderName } = getNames();
   const footerText = config.footer.text
     .replace('{sender}', senderName)
@@ -13,4 +14,4 @@ export function Footer() {
       </p>
     </footer>
   );
-}
+});

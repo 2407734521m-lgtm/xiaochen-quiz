@@ -112,6 +112,8 @@ function sparkleAt(x: number, y: number) {
  * 2. Sparkle stars at both left and right edges of the element (after burst finishes)
  */
 export function triggerSelectionSequence(element: HTMLElement, clickX: number, clickY: number) {
+  // Lite 轻量渲染：跳过粒子特效，只保留按钮本身的缩放反馈
+  if (document.documentElement.classList.contains('quiz-lite')) return;
   // Phase 1: burst at click position
   burstAt(clickX, clickY);
 
@@ -131,6 +133,7 @@ export function triggerSelectionSequence(element: HTMLElement, clickX: number, c
  * the given element — used for heart-rating selections.
  */
 export function triggerFloatingHearts(element: HTMLElement) {
+  if (document.documentElement.classList.contains('quiz-lite')) return;
   const rect = element.getBoundingClientRect();
   const centerX = rect.left + rect.width / 2;
   const centerY = rect.top + rect.height / 2;

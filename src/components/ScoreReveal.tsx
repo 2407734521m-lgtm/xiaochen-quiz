@@ -4,6 +4,7 @@ import { questionVariants } from '../styles/questionVariants';
 import { AuroraBackground } from './AuroraBackground';
 import { GlassCard } from './GlassCard';
 import GradientText from './reactbits/GradientText';
+import { useLiteMode } from '../hooks/useLiteMode';
 
 interface ScoreRevealProps {
   onContinue: () => void;
@@ -14,6 +15,7 @@ interface ScoreRevealProps {
 export function ScoreReveal({ onContinue, score = 100 }: ScoreRevealProps) {
   const target = Math.max(0, Math.min(100, Math.round(score)));
   const scoreRef = useRef<HTMLSpanElement>(null);
+  const lite = useLiteMode();
   const variant = questionVariants['gradient-rose']!;
 
   // 性能：数字滚动直接写 textContent（rAF），不再每 33ms setState 重渲染整卡
@@ -41,8 +43,16 @@ export function ScoreReveal({ onContinue, score = 100 }: ScoreRevealProps) {
           <div className="text-center relative">
             <div className="mb-8">
               <div className="inline-block relative">
-                {/* 分数背后的辉光 */}
-                <div className="absolute inset-0 blur-2xl bg-gradient-to-r from-rose-400 via-pink-400 to-rose-400 opacity-30 animate-pulse" aria-hidden="true" />
+                {/* 分数背后的辉光：Lite 用静态 radial 渐变模拟，不走 blur filter */}
+                {lite ? (
+                  <div
+                    className="absolute -inset-6"
+                    aria-hidden="true"
+                    style={{ background: 'radial-gradient(50% 50% at 50% 50%, rgba(244,114,182,0.35) 0%, transparent 70%)' }}
+                  />
+                ) : (
+                  <div className="absolute inset-0 blur-2xl bg-gradient-to-r from-rose-400 via-pink-400 to-rose-400 opacity-30 animate-pulse" aria-hidden="true" />
+                )}
 
                 <div className="relative mb-4">
                   <GradientText

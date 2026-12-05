@@ -183,3 +183,67 @@ input[type='range']::-moz-range-thumb {
   box-shadow: 0 4px 16px rgba(244, 114, 182, 0.55);
   cursor: pointer;
 }
+
+/* ============ Lite 轻量渲染（触屏/窄屏，html.quiz-lite） ============
+   目标：中端安卓上零 backdrop-filter、零 SVG 折射、零大面积 blur 动画。
+   玻璃感全部用多层渐变模拟；转场只用 opacity/transform 且 ≤300ms。 */
+
+/* 渐变模拟玻璃卡：极光三色透色 + 白渐变 + 底部反光 + 亮边框 + 柔和阴影 */
+.lite-glass {
+  /* 二级降级：只留 1 层透色 radial + 白渐变，小半径阴影，降低切题时的整卡重绘成本 */
+  background:
+    radial-gradient(120% 70% at 15% 0%, color-mix(in srgb, var(--lite-c1, #fda4af) 34%, transparent) 0%, transparent 55%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.62) 45%, rgba(255, 255, 255, 0.74) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 10px 24px -12px rgba(225, 29, 72, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.dark .lite-glass {
+  background:
+    radial-gradient(120% 70% at 15% 0%, color-mix(in srgb, var(--lite-c1, #fda4af) 15%, transparent) 0%, transparent 55%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.08) 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 10px 24px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Lite 下全站禁用 backdrop-filter（含 CupidGame 遮罩与变体 cardBg 等残留类） */
+html.quiz-lite *,
+html.quiz-lite *::before,
+html.quiz-lite *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 转场收敛到 ≤300ms、只 opacity/transform */
+html.quiz-lite [class*="fadeIn_0.5s"],
+html.quiz-lite [class*="fadeIn_0.6s"] { animation-duration: 0.25s !important; }
+/* 切题容器位移动画在 Lite 下直接取消：大图层位移+新内容重绘叠加最掉帧，瞬时切换最跟手 */
+html.quiz-lite [class*="slideUp_0.4s"] { animation: none !important; }
+html.quiz-lite [class*="scale-in_0.6s"] { animation-duration: 0.25s !important; }
+html.quiz-lite [class*="transition-colors"] { transition-duration: 0.2s !important; }
+html.quiz-lite [class*="duration-700"] { transition-duration: 0.25s !important; }
+
+/* 带 box-shadow 动画的庆祝/脉冲类降级为纯 transform */
+@keyframes lite-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+html.quiz-lite [class*="selection-celebrate"] { animation: lite-pop 0.18s ease-out !important; }
+html.quiz-lite [class*="dot-pulse"] { animation: none !important; }
+html.quiz-lite [class*="no-button-chase"] {
+  animation: none !important;
+  background-color: #ec4899 !important;
+  box-shadow: 0 0 12px rgba(236, 72, 153, 0.45) !important;
+}
+html.quiz-lite .animate-pulse { animation: none !important; }
+
+/* 选项点选反馈：只过渡 transform/background，不碰阴影扩散 */
+html.quiz-lite button { transition-property: transform, background-color, border-color, color, opacity !important; }
+html.quiz-lite textarea,
+html.quiz-lite input[type='text'] { transition-duration: 0.15s !important; }
+html.quiz-lite [style*="grid-template-rows"] { transition: none !important; }
+html.quiz-lite svg { transition-property: transform, fill, color, opacity !important; }

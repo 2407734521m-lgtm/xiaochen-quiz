@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { memo, useEffect, useRef, useCallback } from 'react';
 import { ThemeToggle } from './ThemeToggle';
 
 type Step = 'intro' | 'question' | 'score' | 'letter' | 'valentine';
@@ -75,7 +75,7 @@ function emitSparkles(dot: HTMLElement) {
   }
 }
 
-export const JourneyIndicator: React.FC<JourneyIndicatorProps> = ({ currentStep, onNavigate, progress }) => {
+export const JourneyIndicator: React.FC<JourneyIndicatorProps> = memo(({ currentStep, onNavigate, progress }) => {
   const currentIndex = STEPS.findIndex(s => s.key === currentStep);
   const canNavigate = !!onNavigate;
   const dotRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -177,8 +177,8 @@ export const JourneyIndicator: React.FC<JourneyIndicatorProps> = ({ currentStep,
             </span>
             <div className="flex-1 h-1.5 bg-white/60 dark:bg-gray-700/60 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-rose-400 via-pink-500 to-fuchsia-400 rounded-full shadow-[0_0_10px_rgba(244,114,182,0.55)] transition-all duration-500 ease-out"
-                style={{ width: `${(progress.current / progress.total) * 100}%` }}
+                className="h-full w-full bg-gradient-to-r from-rose-400 via-pink-500 to-fuchsia-400 rounded-full origin-left transition-transform duration-300 ease-out"
+                style={{ transform: `scaleX(${progress.current / progress.total})` }}
               />
             </div>
             <span className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
@@ -189,4 +189,4 @@ export const JourneyIndicator: React.FC<JourneyIndicatorProps> = ({ currentStep,
       )}
     </div>
   );
-};
+});

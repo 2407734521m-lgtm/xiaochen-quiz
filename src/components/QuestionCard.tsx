@@ -3,6 +3,7 @@ import { questionVariants } from '../styles/questionVariants';
 import { AuroraBackground } from './AuroraBackground';
 import { GlassCard } from './GlassCard';
 import GradientText from './reactbits/GradientText';
+import { useLiteMode } from '../hooks/useLiteMode';
 
 const MemoGradientText = memo(GradientText);
 
@@ -17,6 +18,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   designVariant,
   children,
 }) => {
+  const lite = useLiteMode();
   const variant = designVariant ? questionVariants[designVariant] : null;
   // 颜色数组保持引用稳定，AuroraBackground / GradientText 的 memo 才能生效
   const aurora = useMemo(
@@ -28,8 +30,9 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
     [variant],
   );
 
+  // Lite 下全屏底色固定玫瑰渐变，切题不整屏重绘；每题色彩由卡片色调与标题渐变保留
   return (
-    <div className={`min-h-screen flex items-center justify-center ${variant?.background ?? 'bg-gradient-to-br from-rose-100 via-pink-50 to-rose-200 dark:from-slate-950 dark:via-gray-900 dark:to-slate-950'} px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative overflow-hidden transition-colors duration-500`}>
+    <div className={`min-h-screen flex items-center justify-center ${lite ? 'bg-gradient-to-br from-rose-100 via-pink-50 to-rose-200 dark:from-slate-950 dark:via-gray-900 dark:to-slate-950' : (variant?.background ?? 'bg-gradient-to-br from-rose-100 via-pink-50 to-rose-200 dark:from-slate-950 dark:via-gray-900 dark:to-slate-950')} px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative overflow-hidden transition-colors duration-500`}>
       <AuroraBackground colors={aurora} />
 
       <div className="max-w-3xl w-full relative z-10">

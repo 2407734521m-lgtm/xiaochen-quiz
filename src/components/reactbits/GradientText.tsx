@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { useLiteMode } from '../../hooks/useLiteMode';
 
 type Variant = 'linear' | 'flow' | 'conic';
 
@@ -46,7 +47,7 @@ const TAU = Math.PI * 2;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-export default function GradientText({
+function AnimatedGradientText({
   children,
   colors = ['#5227FF', '#FF9FFC', '#B497CF'],
   animationSpeed = 8,
@@ -246,6 +247,41 @@ export default function GradientText({
             {children}
           </span>
         ) : null}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Lite 路径（触屏/窄屏）：静态渐变字——纯 background-clip:text 一次绘制，
+ * 不挂 rAF 逐帧重算渐变、不渲染 glow 的 blur 副本。桌面走原动画版。
+ */
+export default function GradientText(props: GradientTextProps) {
+  const lite = useLiteMode();
+  if (!lite) return <AnimatedGradientText {...props} />;
+
+  const {
+    children,
+    colors = ['#5227FF', '#FF9FFC', '#B497CF'],
+    angle = 90,
+    direction,
+    className = '',
+    style,
+  } = props;
+  const palette = colors.length > 1 ? colors : [colors[0] ?? '#ffffff', colors[0] ?? '#ffffff'];
+  const loop = [...palette, palette[0]];
+  const deg = direction ? (ANGLES[direction] ?? angle) : angle;
+
+  return (
+    <span
+      className={`relative inline-flex items-center justify-center max-w-full isolate ${className}`}
+      style={style}
+    >
+      <span
+        className="inline-block bg-clip-text [-webkit-background-clip:text] [-webkit-text-fill-color:transparent]"
+        style={{ backgroundImage: `linear-gradient(${deg}deg, ${loop.join(', ')})` }}
+      >
+        {children}
       </span>
     </span>
   );

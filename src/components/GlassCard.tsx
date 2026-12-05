@@ -1,6 +1,7 @@
 import React, { memo, useState } from 'react';
 import GlassSurface from './reactbits/GlassSurface';
 import SpotlightCard from './reactbits/SpotlightCard';
+import { useLiteMode } from '../hooks/useLiteMode';
 import type { VariantConfig } from '../styles/questionVariants';
 
 interface GlassCardProps {
@@ -20,9 +21,38 @@ interface GlassCardProps {
  */
 export const GlassCard: React.FC<GlassCardProps> = memo(({ variant, children, innerClassName = '' }) => {
   const spot = variant?.spot ?? '#f472b6';
+  const lite = useLiteMode();
   const [coarsePointer] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches,
   );
+
+  // Lite 路径（触屏/窄屏）：纯 CSS 渐变模拟玻璃——多层 radial 透色模拟极光透过卡片，
+  // linear 白渐变 + 顶部高光 + 亮边框 + 柔和阴影模拟玻璃质感。
+  // 无 SVG 折射、无 backdrop-filter，滚动/转场时只合成不重绘。
+  if (lite) {
+    const [c1, c2, c3] = variant?.aurora ?? ['#fda4af', '#f9a8d4', '#fecdd3'];
+    return (
+      <div
+        className="lite-glass relative rounded-[32px]"
+        style={
+          {
+            '--lite-c1': c1,
+            '--lite-c2': c2,
+            '--lite-c3': c3,
+          } as React.CSSProperties
+        }
+      >
+        {/* 顶部高光 */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-white/40 z-[1]"
+        />
+        <div className={`relative w-full rounded-[28px] px-5 py-7 sm:px-10 sm:py-10 ${innerClassName}`}>
+          {children}
+        </div>
+      </div>
+    );
+  }
 
   const inner = (
     <div className="relative rounded-[32px]">
