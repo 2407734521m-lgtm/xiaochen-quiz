@@ -26,7 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_QUIZ_API_URL: https://ldypnxxxgscibopgiaso.supabase.co/rest/v1/rpc/couple_quiz_submit
+          VITE_QUIZ_API_URL: https://api.qianzhi.pw/rest/v1/rpc/couple_quiz_submit
+          VITE_QUIZ_API_URL_FALLBACK: https://ldypnxxxgscibopgiaso.supabase.co/rest/v1/rpc/couple_quiz_submit
           VITE_QUIZ_ANON_KEY: sb_publishable_BRt1PSH8umGRsfKE-0BDiw_H5IUUWKr
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
