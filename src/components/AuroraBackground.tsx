@@ -1,0 +1,39 @@
+import React from 'react';
+
+interface AuroraBackgroundProps {
+  /** 三个光晕色（hex），来自 questionVariants 的 aurora 字段 */
+  colors: [string, string, string];
+}
+
+/**
+ * 极光背景：三个大面积模糊色斑缓慢漂移，给玻璃卡片提供可折射的底色。
+ * 纯 CSS 动画，不引入 WebGL 依赖。
+ */
+export const AuroraBackground: React.FC<AuroraBackgroundProps> = ({ colors }) => {
+  const [c1, c2, c3] = colors;
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+      <div
+        className="absolute -top-[18%] -left-[14%] w-[68vmax] h-[68vmax] rounded-full opacity-85 dark:opacity-40 blur-2xl animate-[aurora-a_22s_ease-in-out_infinite_alternate]"
+        style={{ background: `radial-gradient(circle at center, ${c1} 0%, transparent 65%)` }}
+      />
+      <div
+        className="absolute top-[28%] -right-[18%] w-[62vmax] h-[62vmax] rounded-full opacity-80 dark:opacity-35 blur-2xl animate-[aurora-b_26s_ease-in-out_infinite_alternate]"
+        style={{ background: `radial-gradient(circle at center, ${c2} 0%, transparent 65%)` }}
+      />
+      <div
+        className="absolute -bottom-[22%] left-[12%] w-[58vmax] h-[58vmax] rounded-full opacity-75 dark:opacity-35 blur-2xl animate-[aurora-c_19s_ease-in-out_infinite_alternate]"
+        style={{ background: `radial-gradient(circle at center, ${c3} 0%, transparent 65%)` }}
+      />
+      <div
+        className="absolute top-[30%] left-[18%] w-[46vmax] h-[46vmax] rounded-full opacity-70 dark:opacity-30 blur-2xl animate-[aurora-b_17s_ease-in-out_infinite_alternate]"
+        style={{ background: `radial-gradient(circle at center, ${c2} 0%, transparent 62%)` }}
+      />
+      {/* 细腻噪点，避免大面积渐变出现色带 */}
+      <div className="absolute inset-0 opacity-[0.05] dark:opacity-[0.07] mix-blend-overlay bg-[url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E&quot;)] bg-[length:160px_160px]" />
+      {/* 两颗低透明度爱心点缀，保留浪漫感但不抢戏 */}
+      <div className="absolute top-[12%] left-[7%] text-rose-300 opacity-25 dark:opacity-10 text-5xl animate-[float-1_9s_ease-in-out_infinite]">💕</div>
+      <div className="absolute bottom-[16%] right-[8%] text-pink-300 opacity-25 dark:opacity-10 text-4xl animate-[float-2_11s_ease-in-out_infinite]" style={{ animationDelay: '1.2s' }}>💖</div>
+    </div>
+  );
+};

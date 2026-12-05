@@ -1,0 +1,188 @@
+import type { Question } from '../src/types/Question';
+
+/**
+ * 情侣问答 18 题。
+ * designVariant 在现有 7 种渐变玻璃卡里轮换。
+ * 选择题的 letterSegment 是答完后拼进回信的句子；滑杆/文本/收尾题的回信句由组件按答案生成。
+ */
+export const questions: Question[] = [
+  {
+    id: 'q1',
+    type: 'slider',
+    question: '喜欢值是多少？',
+    designVariant: 'gradient-rose',
+    min: 0,
+    max: 100,
+    hint: '拖动滑杆，0 是没感觉，100 是超级喜欢',
+  },
+  {
+    id: 'q2',
+    type: 'text',
+    question: '喜欢我什么？',
+    designVariant: 'hearts-pattern',
+    hint: '性格、长相、幽默、对你好……想到什么写什么',
+    placeholder: '写在这里……',
+  },
+  {
+    id: 'q3',
+    type: 'multipleChoice',
+    question: '跟我走在一起是什么感觉？',
+    designVariant: 'romantic-purple',
+    options: [
+      { text: '开心放松', letterSegment: '和我在一起的时候你很放松，这让我特别安心。' },
+      { text: '心跳加速', letterSegment: '原来和我走在一起，你会心跳加速——我也是。' },
+      { text: '有点紧张', letterSegment: '有点紧张没关系，慢慢来，我会陪你把紧张变成安心。' },
+      { text: '很安心', letterSegment: '你说和我在一起很安心，这句话我会记很久。' },
+    ],
+  },
+  {
+    id: 'q4',
+    type: 'multipleChoice',
+    question: '刚开始谈是不是因为新鲜感？',
+    designVariant: 'pastel-dream',
+    options: [
+      { text: '不是', letterSegment: '你说不是因为新鲜感，我信你，也谢谢你。' },
+      { text: '有一点', letterSegment: '你说有一点新鲜感，没关系，我会把新鲜感慢慢变成习惯和偏爱。' },
+      { text: '是的', letterSegment: '你很诚实。就算开始有新鲜感，我也想努力让你留下来不只是因为新鲜感。' },
+      { text: '不想回答', letterSegment: '这道你不想回答也没关系，我尊重你，我们慢慢来。' },
+    ],
+  },
+  {
+    id: 'q5',
+    type: 'multipleChoice',
+    question: '会不会觉得我不主动？',
+    designVariant: 'love-bubbles',
+    options: [
+      { text: '不会', letterSegment: '你说我不会不主动，那我更要对你好一点。' },
+      { text: '有一点', letterSegment: '你说我有一点不主动，我记下了，以后我会多主动找你。' },
+      { text: '会', letterSegment: '你觉得我不主动，这点我认，我会改——以后多找你、多陪你。' },
+    ],
+  },
+  {
+    id: 'q6',
+    type: 'multipleChoice',
+    question: '觉得我们能耍多久？',
+    designVariant: 'soft-crimson',
+    options: [
+      { text: '一个月内', letterSegment: '你说一个月内……那我更要珍惜每一天，努力让你改主意。' },
+      { text: '半年左右', letterSegment: '半年也不短，但我希望我们能比半年更久。' },
+      { text: '一年以上', letterSegment: '一年以上——听到这个，我心里踏实多了。' },
+      { text: '很久很久', letterSegment: '很久很久，这也是我想要的答案。' },
+      { text: '说不准', letterSegment: '说不准没关系，日子是一天一天过出来的，我们慢慢走。' },
+    ],
+  },
+  {
+    id: 'q7',
+    type: 'multipleChoice',
+    question: '有没有想过分手？',
+    designVariant: 'golden-glow',
+    options: [
+      { text: '没想过', letterSegment: '你说没想过分手，我悬着的心放下了一大半。' },
+      { text: '吵架时想过', letterSegment: '吵架时想过很正常，以后吵架我先哄你，不让你一个人难受。' },
+      { text: '想过', letterSegment: '你说想过，我听进去了。以后有什么不开心，直接告诉我，我们一起解决。' },
+      { text: '不想回答', letterSegment: '不想回答也没关系，我不追问，只想对你更好一点。' },
+    ],
+  },
+  {
+    id: 'q8',
+    type: 'text',
+    question: '我最让你心动的一瞬间是什么时候？',
+    designVariant: 'gradient-rose',
+    hint: '写下那个画面就好',
+    placeholder: '写在这里……',
+  },
+  {
+    id: 'q9',
+    type: 'text',
+    question: '你觉得我最大的优点和缺点各是什么？',
+    designVariant: 'hearts-pattern',
+    hint: '优点一句，缺点一句，老实说',
+    placeholder: '写在这里……',
+  },
+  {
+    id: 'q10',
+    type: 'multipleChoice',
+    question: '吵架的时候，你希望我怎么做？',
+    designVariant: 'romantic-purple',
+    options: [
+      { text: '先道歉', letterSegment: '吵架时你希望我先道歉，好，以后我先低头。' },
+      { text: '抱抱我', letterSegment: '吵架时抱抱你就能好，那我以后先抱抱再讲道理。' },
+      { text: '给我空间冷静', letterSegment: '你需要空间冷静，我会给你时间，但不会走远。' },
+      { text: '买好吃的哄我', letterSegment: '买好吃的就能哄好你，那我以后吵架先带你去吃好吃的。' },
+    ],
+  },
+  {
+    id: 'q11',
+    type: 'text',
+    question: '你希望我以后多做点什么、少做点什么？',
+    designVariant: 'pastel-dream',
+    hint: '比如多陪你聊天、少玩手机……',
+    placeholder: '写在这里……',
+  },
+  {
+    id: 'q12',
+    type: 'multipleChoice',
+    question: '你介意我和异性朋友正常聊天吗？',
+    designVariant: 'love-bubbles',
+    options: [
+      { text: '不介意', letterSegment: '你不介意我和异性朋友正常聊天，谢谢你的信任，我也不会让你失望。' },
+      { text: '有点介意', letterSegment: '有点介意我理解，我会注意分寸，不让你没安全感。' },
+      { text: '很介意', letterSegment: '你很介意，那我更会自觉，和异性保持距离。' },
+    ],
+  },
+  {
+    id: 'q13',
+    type: 'multipleChoice',
+    question: '有没有偷偷看过黄片 / 小视频？老实说',
+    designVariant: 'soft-crimson',
+    options: [
+      { text: '没有', letterSegment: '你说没有，我信你，乖。' },
+      { text: '看过一点', letterSegment: '看过一点也没什么，你愿意老实告诉我，我反而更信任你。' },
+      { text: '看过', letterSegment: '你很诚实，谢谢你没骗我——这比什么都重要。' },
+      { text: '不想回答', letterSegment: '不想回答就不回答，我不追问，你的诚实和舒服最重要。' },
+    ],
+  },
+  {
+    id: 'q14',
+    type: 'text',
+    question: '以后最想和我一起做的三件事是什么？',
+    designVariant: 'golden-glow',
+    hint: '一行一件也可以',
+    placeholder: '写在这里……',
+  },
+  {
+    id: 'q15',
+    type: 'multipleChoice',
+    question: '如果我变胖了、变丑了，你还会喜欢我吗？',
+    designVariant: 'gradient-rose',
+    options: [
+      { text: '会', letterSegment: '就算我变胖变丑你也喜欢我，这句话够我开心很久了。' },
+      { text: '看情况', letterSegment: '看情况也好，我会努力一直让你喜欢。' },
+      { text: '不会', letterSegment: '你说不会……那我更要好好保持，也努力让你喜欢的不只是外表。' },
+    ],
+  },
+  {
+    id: 'q16',
+    type: 'text',
+    question: '你想过我们的以后吗？是什么样子的？',
+    designVariant: 'hearts-pattern',
+    hint: '不用想太远，想到什么写什么',
+    placeholder: '写在这里……',
+  },
+  {
+    id: 'q17',
+    type: 'text',
+    question: '你觉得我们之间最需要改的是什么？',
+    designVariant: 'romantic-purple',
+    hint: '说出来我们一起改',
+    placeholder: '写在这里……',
+  },
+  {
+    id: 'q18',
+    type: 'final',
+    question: '最后给我们的感情打个分，再写一句真心话给我',
+    designVariant: 'pastel-dream',
+    hint: '分数 0–100，下面写一句话（可以不写）',
+    placeholder: '一句真心话……',
+  },
+];

@@ -1,0 +1,71 @@
+import React from 'react';
+import GlassSurface from './reactbits/GlassSurface';
+import SpotlightCard from './reactbits/SpotlightCard';
+import type { VariantConfig } from '../styles/questionVariants';
+
+interface GlassCardProps {
+  variant?: VariantConfig | null;
+  children: React.ReactNode;
+  /** 内层内容区附加类名（控制内边距等） */
+  innerClassName?: string;
+}
+
+/**
+ * 玻璃卡片组合层：
+ * - React Bits SpotlightCard 提供跟随手指/鼠标的光晕与描边辉光（自身底色设为透明）
+ * - React Bits GlassSurface 提供真玻璃质感（SVG 折射 + backdrop-blur + saturate）
+ * - 叠加一层渐变描边 + 顶部内高光，内层再垫一层柔白保证文字可读
+ */
+export const GlassCard: React.FC<GlassCardProps> = ({ variant, children, innerClassName = '' }) => {
+  const spot = variant?.spot ?? '#f472b6';
+
+  return (
+    <SpotlightCard
+      theme="light"
+      spotlightColor={spot}
+      intensity={0.55}
+      spotlightSize={340}
+      softness={0.75}
+      borderGlow={0.85}
+      proximity={90}
+      smoothing={0.35}
+      className="rounded-[32px]"
+      style={
+        {
+          padding: 0,
+          '--spotlight-card-surface': 'transparent',
+          '--spotlight-card-shadow': 'none',
+          '--spotlight-card-border': 'transparent',
+        } as React.CSSProperties
+      }
+    >
+      <div className="relative rounded-[32px]">
+        <GlassSurface
+          width="100%"
+          height="auto"
+          borderRadius={32}
+          renderer="svg"
+          blur={14}
+          saturation={1.9}
+          backgroundOpacity={0.26}
+          distortionScale={-120}
+          className="shadow-[0_30px_80px_-20px_rgba(225,29,72,0.35)] dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]"
+        >
+          <div className={`relative w-full rounded-[28px] bg-white/38 dark:bg-slate-950/32 px-5 py-7 sm:px-10 sm:py-10 ${innerClassName}`}>
+            {children}
+          </div>
+        </GlassSurface>
+
+        {/* 渐变描边 + 顶部内高光 */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[32px] border border-white/70 dark:border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_0_rgba(255,255,255,0.25)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-white/40"
+        />
+      </div>
+    </SpotlightCard>
+  );
+};
