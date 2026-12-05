@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { memo, useState } from 'react';
 import type { HeartRatingQuestion as HeartRatingQuestionType } from '../types/Question';
 import { triggerFloatingHearts } from '../utils/selectionBurst';
 
@@ -16,7 +16,7 @@ interface HeartRatingQuestionProps {
   onAnswer: (letterSegment: string, raw: string) => void;
 }
 
-export const HeartRatingQuestion: React.FC<HeartRatingQuestionProps> = ({
+export const HeartRatingQuestion: React.FC<HeartRatingQuestionProps> = memo(({
   question,
   selectedAnswer,
   onAnswer,
@@ -97,4 +97,4 @@ export const HeartRatingQuestion: React.FC<HeartRatingQuestionProps> = ({
       </div>
     </div>
   );
-};
+});

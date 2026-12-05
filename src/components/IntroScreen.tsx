@@ -21,7 +21,7 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ onStart }) => {
         <GlassCard variant={variant} innerClassName="px-6 py-10 sm:px-12 sm:py-14">
           <div className="text-center space-y-5 sm:space-y-6 relative">
             {/* 小标签 */}
-            <p className="inline-block text-sm sm:text-base text-rose-700 dark:text-rose-300 font-medium tracking-wide bg-white/40 dark:bg-white/[0.07] backdrop-blur-sm rounded-full px-5 py-1.5 border border-white/60 dark:border-white/10">
+            <p className="inline-block text-sm sm:text-base text-rose-700 dark:text-rose-300 font-medium tracking-wide bg-white/60 dark:bg-white/[0.09] rounded-full px-5 py-1.5 border border-white/60 dark:border-white/10">
               {config.intro.greeting} 💌
             </p>
 
@@ -58,7 +58,7 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ onStart }) => {
             </div>
 
             {/* 说明玻璃面板 */}
-            <div className="space-y-4 sm:space-y-5 bg-white/40 dark:bg-white/[0.06] backdrop-blur-md rounded-2xl p-6 border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none">
+            <div className="space-y-4 sm:space-y-5 bg-white/60 dark:bg-white/[0.09] rounded-2xl p-6 border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none">
               <p className="text-lg sm:text-xl text-rose-900 dark:text-rose-100 leading-relaxed font-medium">
                 {config.intro.message}
               </p>
@@ -76,7 +76,7 @@ export const IntroScreen: React.FC<IntroScreenProps> = ({ onStart }) => {
               <span className="relative">{config.intro.startButton} 💝</span>
             </button>
 
-            <p className="text-sm sm:text-base text-rose-600 dark:text-rose-400 mt-2 bg-white/40 dark:bg-white/[0.06] backdrop-blur-sm rounded-full px-6 py-2 inline-block border border-white/60 dark:border-white/10">
+            <p className="text-sm sm:text-base text-rose-600 dark:text-rose-400 mt-2 bg-white/60 dark:bg-white/[0.09] rounded-full px-6 py-2 inline-block border border-white/60 dark:border-white/10">
               {config.intro.timeEstimate} · {senderName} 为你而做 💕
             </p>
           </div>

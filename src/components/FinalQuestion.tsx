@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { FinalQuestion as FinalQuestionType } from '../types/Question';
 
 interface FinalQuestionProps {
@@ -31,46 +31,83 @@ function finalLetterSegment(score: number, text: string): string {
   return text.trim() ? `${base}你还写了一句真心话：「${text}」——这句我会一直记着。` : base;
 }
 
+/**
+ * 性能隔离：滑杆拖动只更新数字节点（rAF 合并），松手才提交；
+ * 真心话输入走本地 ref + 400ms 防抖提交（失焦立即提交），打字不触发父级重渲染。
+ */
 export const FinalQuestion: React.FC<FinalQuestionProps> = ({ question, rawAnswer, onAnswer }) => {
   const parsed = parseRaw(rawAnswer);
-  const [score, setScore] = useState<number>(parsed.score);
-  const [text, setText] = useState<string>(parsed.text);
-  const emittedRef = useRef(false);
+  const scoreRef = useRef(parsed.score);
+  const textRef = useRef(parsed.text);
+  const committedRef = useRef<string | null>(null);
+  const numberRef = useRef<HTMLSpanElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const rafRef = useRef(0);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onAnswerRef = useRef(onAnswer);
+  onAnswerRef.current = onAnswer;
 
-  const emit = (s: number, t: string) => {
-    onAnswer(finalLetterSegment(s, t), `${s}；${t}`);
+  const commit = () => {
+    const raw = `${scoreRef.current}；${textRef.current}`;
+    if (committedRef.current === raw) return;
+    committedRef.current = raw;
+    onAnswerRef.current(finalLetterSegment(scoreRef.current, textRef.current), raw);
+  };
+
+  const scheduleCommit = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(commit, 400);
   };
 
   // 首次进入时把初始分数记为答案（真心话可空，分数必有）
   useEffect(() => {
-    if (!emittedRef.current) {
-      emittedRef.current = true;
-      emit(score, text);
-    }
+    commit();
+    const el = inputRef.current;
+    el?.addEventListener('change', commit);
+    return () => {
+      el?.removeEventListener('change', commit);
+      cancelAnimationFrame(rafRef.current);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      commit();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleSliderInput = (e: React.FormEvent<HTMLInputElement>) => {
+    scoreRef.current = Number((e.target as HTMLInputElement).value);
+    if (!rafRef.current) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = 0;
+        if (numberRef.current) numberRef.current.textContent = String(scoreRef.current);
+      });
+    }
+  };
+
   return (
-    <div className="space-y-5 sm:space-y-6 bg-white/35 dark:bg-white/[0.05] backdrop-blur-md rounded-3xl border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none px-5 py-6 sm:px-8">
+    <div className="space-y-5 sm:space-y-6 bg-white/55 dark:bg-white/[0.08] rounded-3xl border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none px-5 py-6 sm:px-8">
       <div className="text-center">
-        <span className="text-7xl sm:text-8xl font-bold bg-gradient-to-br from-rose-600 via-pink-500 to-rose-600 bg-clip-text text-transparent tabular-nums">
-          {score}
+        <span
+          ref={numberRef}
+          className="text-7xl sm:text-8xl font-bold bg-gradient-to-br from-rose-600 via-pink-500 to-rose-600 bg-clip-text text-transparent tabular-nums"
+        >
+          {parsed.score}
         </span>
         <span className="text-2xl sm:text-3xl font-bold text-rose-500 ml-1">分</span>
       </div>
 
       <input
+        ref={inputRef}
         type="range"
         min={0}
         max={100}
         step={1}
-        value={score}
+        defaultValue={parsed.score}
         aria-label="给我们的感情打分"
-        onChange={(e) => {
-          const v = Number(e.target.value);
-          setScore(v);
-          emit(v, text);
-        }}
+        onInput={handleSliderInput}
+        onPointerUp={commit}
+        onPointerCancel={commit}
+        onKeyUp={commit}
+        onBlur={commit}
         className="w-full h-3 rounded-full appearance-none cursor-pointer bg-gradient-to-r from-rose-200 via-pink-300 to-rose-500 accent-rose-500"
       />
 
@@ -80,15 +117,16 @@ export const FinalQuestion: React.FC<FinalQuestionProps> = ({ question, rawAnswe
       </div>
 
       <textarea
-        value={text}
+        defaultValue={parsed.text}
         onChange={(e) => {
-          setText(e.target.value);
-          emit(score, e.target.value);
+          textRef.current = e.target.value;
+          scheduleCommit();
         }}
+        onBlur={commit}
         placeholder={question.placeholder ?? '一句真心话……'}
         rows={3}
         aria-label="一句真心话"
-        className="w-full px-5 py-4 rounded-2xl border border-white/70 dark:border-white/15 bg-white/50 dark:bg-white/[0.07] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none text-gray-800 dark:text-gray-100 text-base sm:text-lg leading-relaxed resize-y min-h-[96px] focus:outline-none focus:border-rose-400 dark:focus:border-rose-400 focus:ring-2 focus:ring-rose-200 dark:focus:ring-rose-500/30 transition-all duration-300 placeholder:text-gray-400 dark:placeholder:text-gray-500"
+        className="w-full px-5 py-4 rounded-2xl border border-white/70 dark:border-white/15 bg-white/65 dark:bg-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none text-gray-800 dark:text-gray-100 text-base sm:text-lg leading-relaxed resize-y min-h-[96px] focus:outline-none focus:border-rose-400 dark:focus:border-rose-400 focus:ring-2 focus:ring-rose-200 dark:focus:ring-rose-500/30 transition-all duration-300 placeholder:text-gray-400 dark:placeholder:text-gray-500"
       />
 
       {question.hint && (

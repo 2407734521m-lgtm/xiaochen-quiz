@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import type { EmojiReactionQuestion as EmojiReactionQuestionType } from '../types/Question';
 import { triggerSelectionSequence } from '../utils/selectionBurst';
 import { config } from '../../config/config';
@@ -9,7 +9,7 @@ interface EmojiReactionQuestionProps {
   onAnswer: (letterSegment: string, raw: string) => void;
 }
 
-export const EmojiReactionQuestion: React.FC<EmojiReactionQuestionProps> = ({
+export const EmojiReactionQuestion: React.FC<EmojiReactionQuestionProps> = memo(({
   question,
   selectedAnswer,
   onAnswer,
@@ -51,8 +51,8 @@ export const EmojiReactionQuestion: React.FC<EmojiReactionQuestionProps> = ({
               }}
               className={`group relative px-4 py-6 sm:px-5 sm:py-8 rounded-2xl border-2 transition-all duration-300 ${
                 isSelected
-                  ? 'border-rose-400 dark:border-rose-400 bg-gradient-to-br from-rose-500/15 via-pink-500/15 to-rose-500/15 backdrop-blur-md shadow-[0_0_28px_rgba(244,114,182,0.35)] scale-105'
-                  : 'border-white/70 dark:border-white/15 bg-white/35 dark:bg-white/[0.05] backdrop-blur-md hover:border-rose-300 hover:bg-white/65 dark:hover:bg-white/10 hover:scale-102 hover:shadow-[0_8px_24px_rgba(244,114,182,0.18)] active:scale-[0.98]'
+                  ? 'border-rose-400 dark:border-rose-400 bg-white/60 dark:bg-white/[0.08] bg-gradient-to-br from-rose-500/15 via-pink-500/15 to-rose-500/15 shadow-[0_0_28px_rgba(244,114,182,0.35)] scale-105'
+                  : 'border-white/70 dark:border-white/15 bg-white/55 dark:bg-white/[0.08] hover:border-rose-300 hover:bg-white/65 dark:hover:bg-white/10 hover:scale-102 hover:shadow-[0_8px_24px_rgba(244,114,182,0.18)] active:scale-[0.98]'
               } ${isAnimating ? 'animate-[selection-celebrate_0.6s_ease-out]' : ''}`}
             >
               <div className="flex flex-col items-center gap-2 sm:gap-3">
@@ -110,4 +110,4 @@ export const EmojiReactionQuestion: React.FC<EmojiReactionQuestionProps> = ({
       </p>
     </div>
   );
-};
+});

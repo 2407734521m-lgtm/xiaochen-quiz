@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 
 interface NavigationButtonsProps {
   onBack?: () => void;
@@ -9,7 +9,7 @@ interface NavigationButtonsProps {
   nextLabel?: string;
 }
 
-export const NavigationButtons: React.FC<NavigationButtonsProps> = ({
+export const NavigationButtons: React.FC<NavigationButtonsProps> = memo(({
   onBack,
   onNext,
   showBack = true,
@@ -23,7 +23,7 @@ export const NavigationButtons: React.FC<NavigationButtonsProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="group flex items-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 bg-white/50 dark:bg-white/10 backdrop-blur-md border border-white/70 dark:border-white/20 text-gray-700 dark:text-gray-200 font-semibold rounded-xl hover:border-rose-300 hover:bg-white/70 dark:hover:bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none transition-all duration-300 hover:shadow-md active:scale-95"
+          className="group flex items-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 bg-white/65 dark:bg-white/10 border border-white/70 dark:border-white/20 text-gray-700 dark:text-gray-200 font-semibold rounded-xl hover:border-rose-300 hover:bg-white/70 dark:hover:bg-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none transition-all duration-300 hover:shadow-md active:scale-95"
         >
           <svg
             className="w-5 h-5 transition-transform duration-300 group-hover:-translate-x-1"
@@ -77,4 +77,4 @@ export const NavigationButtons: React.FC<NavigationButtonsProps> = ({
       )}
     </div>
   );
-};
+});

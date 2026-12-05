@@ -1,4 +1,4 @@
-import { useReducer, useEffect, useRef } from 'react';
+import { useReducer, useEffect, useRef, useCallback } from 'react';
 import { IntroScreen } from './components/IntroScreen';
 import { QuestionCard } from './components/QuestionCard';
 import { MultipleChoiceQuestion } from './components/MultipleChoiceQuestion';
@@ -159,11 +159,82 @@ export default function App() {
   // 进入每道题的时刻（用于计算停留秒数）
   const questionEnteredAtRef = useRef<number | null>(null);
 
+  // 性能：交互/转场期间给 <html> 加 quiz-busy（暂停极光动画、玻璃折射降级为普通毛玻璃），
+  // 静止后自动恢复。指针按下/输入聚焦期间保持，转场手动续 600ms。
+  const busyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pointerDownRef = useRef(false);
+  const focusBusyRef = useRef(false);
+  const scheduleBusyEnd = useCallback((delay = 300) => {
+    if (busyTimerRef.current) clearTimeout(busyTimerRef.current);
+    busyTimerRef.current = setTimeout(() => {
+      if (!pointerDownRef.current && !focusBusyRef.current) {
+        document.documentElement.classList.remove('quiz-busy');
+      }
+    }, delay);
+  }, []);
+  const markBusy = useCallback(
+    (ms = 600) => {
+      document.documentElement.classList.add('quiz-busy');
+      scheduleBusyEnd(ms);
+    },
+    [scheduleBusyEnd],
+  );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const onPointerDown = () => {
+      pointerDownRef.current = true;
+      root.classList.add('quiz-busy');
+      if (busyTimerRef.current) clearTimeout(busyTimerRef.current);
+    };
+    const onPointerUp = () => {
+      pointerDownRef.current = false;
+      scheduleBusyEnd(300);
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && (t as HTMLInputElement).type === 'range'))) {
+        focusBusyRef.current = true;
+        root.classList.add('quiz-busy');
+        if (busyTimerRef.current) clearTimeout(busyTimerRef.current);
+      }
+    };
+    const onFocusOut = () => {
+      focusBusyRef.current = false;
+      scheduleBusyEnd(300);
+    };
+    const onVisibility = () => {
+      root.classList.toggle('quiz-hidden', document.hidden);
+    };
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onPointerUp, { passive: true });
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    document.addEventListener('visibilitychange', onVisibility);
+    onVisibility();
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (busyTimerRef.current) clearTimeout(busyTimerRef.current);
+      root.classList.remove('quiz-busy', 'quiz-hidden');
+    };
+  }, [scheduleBusyEnd]);
+
   useEffect(() => {
     if (state.step === 'question') {
       questionEnteredAtRef.current = Date.now();
     }
   }, [state.step, state.questionIndex]);
+
+  // 每次切页/切题的转场窗口内保持 busy（折射降级 + 极光暂停），转场结束自动恢复
+  useEffect(() => {
+    markBusy(650);
+  }, [state.step, state.questionIndex, markBusy]);
 
   /** 离开当前题时累加停留秒数 */
   const recordDwell = () => {
@@ -175,21 +246,35 @@ export default function App() {
   };
 
   // 每答一题（或停留更新）就存一次进度，模拟「未答完也可查」
+  // 性能：700ms 防抖合并连续变化，避免打字/点选时逐次发请求
+  const progressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (!state.startedAt) return;
     if (state.step !== 'question') return;
-    const { recipientName, senderName } = getNames();
-    saveProgress(
-      buildPayload({
-        to: recipientName,
-        from: senderName,
-        startedAt: state.startedAt,
-        questions,
-        rawAnswers: state.rawAnswers,
-        dwellSeconds: state.dwellSeconds,
-      }),
-      state.questionIndex,
-    );
+    if (progressTimerRef.current) clearTimeout(progressTimerRef.current);
+    const snapshot = {
+      startedAt: state.startedAt,
+      rawAnswers: state.rawAnswers,
+      dwellSeconds: state.dwellSeconds,
+      questionIndex: state.questionIndex,
+    };
+    progressTimerRef.current = setTimeout(() => {
+      const { recipientName, senderName } = getNames();
+      saveProgress(
+        buildPayload({
+          to: recipientName,
+          from: senderName,
+          startedAt: snapshot.startedAt,
+          questions,
+          rawAnswers: snapshot.rawAnswers,
+          dwellSeconds: snapshot.dwellSeconds,
+        }),
+        snapshot.questionIndex,
+      );
+    }, 700);
+    return () => {
+      if (progressTimerRef.current) clearTimeout(progressTimerRef.current);
+    };
   }, [state.startedAt, state.step, state.questionIndex, state.rawAnswers, state.dwellSeconds]);
 
   // 进入 score 步骤时提交一次最终结果（不等点「好」）
@@ -210,6 +295,7 @@ export default function App() {
   }, [state.step, state.submitted, state.startedAt, state.rawAnswers, state.dwellSeconds]);
 
   const handleStart = () => {
+    markBusy(700);
     if (state.reachedEnd) {
       // Already completed the quiz — navigate without resetting progress
       dispatch({ type: 'NAVIGATE_TO', step: 'question', questionIndex: 0 });
@@ -219,21 +305,24 @@ export default function App() {
     }
   };
 
-  const handleAnswer = (letterSegment: string, raw: string) => {
+  const handleAnswer = useCallback((letterSegment: string, raw: string) => {
     dispatch({ type: 'ANSWER_QUESTION', letterSegment, raw });
-  };
+  }, []);
 
   const handleBack = () => {
+    markBusy(600);
     recordDwell();
     dispatch({ type: 'PREVIOUS_QUESTION' });
   };
 
   const handleAdvance = () => {
+    markBusy(600);
     recordDwell();
     dispatch({ type: 'NEXT_QUESTION' });
   };
 
   const handleJourneyNavigate = (step: 'intro' | 'question' | 'score' | 'letter' | 'valentine') => {
+    markBusy(600);
     recordDwell();
     if (step === 'question') {
       dispatch({ type: 'NAVIGATE_TO', step: 'question', questionIndex: questions.length - 1 });

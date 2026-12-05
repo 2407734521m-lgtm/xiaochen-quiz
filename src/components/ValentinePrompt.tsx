@@ -491,7 +491,7 @@ export function ValentinePrompt({ onYes, hideNoButton, onPlayGame }: ValentinePr
                 }}
               >
                 <div style={{ overflow: 'hidden' }}>
-                  <div ref={subtitleRef} className="bg-white/40 dark:bg-white/[0.06] backdrop-blur-md rounded-2xl p-4 border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none inline-block">
+                  <div ref={subtitleRef} className="bg-white/60 dark:bg-white/[0.09] rounded-2xl p-4 border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none inline-block">
                     <p className="text-lg sm:text-xl text-rose-900 dark:text-rose-100 font-medium">
                       {config.valentine.subtitle} 💕
                     </p>
@@ -547,7 +547,7 @@ export function ValentinePrompt({ onYes, hideNoButton, onPlayGame }: ValentinePr
 
             {noClickMessage && (
               <div className="absolute inset-x-0 flex justify-center" style={{ top: '50%' }}>
-                <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm text-rose-600 dark:text-rose-400 font-semibold px-6 py-3 rounded-full shadow-lg border border-rose-200 dark:border-white/10 animate-[fadeIn_0.3s_ease-out]">
+                <div className="bg-white/90 dark:bg-gray-800/90 text-rose-600 dark:text-rose-400 font-semibold px-6 py-3 rounded-full shadow-lg border border-rose-200 dark:border-white/10 animate-[fadeIn_0.3s_ease-out]">
                   {noClickMessage}
                 </div>
               </div>
@@ -555,7 +555,7 @@ export function ValentinePrompt({ onYes, hideNoButton, onPlayGame }: ValentinePr
 
             <div className="relative mt-10 sm:mt-14 flex items-center justify-center" style={{ minHeight: '2.75rem' }}>
               {!hideNoButton && (
-                <p ref={hintRef} className="text-xs text-rose-700 dark:text-rose-300 font-medium bg-white/40 dark:bg-white/[0.06] backdrop-blur-sm rounded-full px-6 py-2 inline-block border border-white/60 dark:border-white/10">
+                <p ref={hintRef} className="text-xs text-rose-700 dark:text-rose-300 font-medium bg-white/60 dark:bg-white/[0.09] rounded-full px-6 py-2 inline-block border border-white/60 dark:border-white/10">
                   {config.valentine.hintText} <span className="not-italic">😏</span>
                 </p>
               )}
@@ -565,7 +565,7 @@ export function ValentinePrompt({ onYes, hideNoButton, onPlayGame }: ValentinePr
                   <button
                     type="button"
                     onClick={onPlayGame}
-                    className="px-8 py-3 bg-white/40 dark:bg-white/10 hover:bg-white/60 dark:hover:bg-white/20 text-rose-700 dark:text-rose-300 text-sm font-bold rounded-full shadow-lg border border-rose-200/60 dark:border-white/10 transition-all duration-200 hover:scale-105 active:scale-95 backdrop-blur-sm"
+                    className="px-8 py-3 bg-white/60 dark:bg-white/10 hover:bg-white/60 dark:hover:bg-white/20 text-rose-700 dark:text-rose-300 text-sm font-bold rounded-full shadow-lg border border-rose-200/60 dark:border-white/10 transition-all duration-200 hover:scale-105 active:scale-95"
                   >
                     {config.game.playButton} 🎮
                   </button>

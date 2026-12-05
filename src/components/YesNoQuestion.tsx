@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { memo, useState } from 'react';
 import type { YesNoQuestion as YesNoQuestionType } from '../types/Question';
 import { triggerSelectionSequence } from '../utils/selectionBurst';
 
@@ -8,7 +8,7 @@ interface YesNoQuestionProps {
   onAnswer: (letterSegment: string, raw: string) => void;
 }
 
-export const YesNoQuestion: React.FC<YesNoQuestionProps> = ({
+export const YesNoQuestion: React.FC<YesNoQuestionProps> = memo(({
   question,
   selectedAnswer,
   onAnswer,
@@ -44,8 +44,8 @@ export const YesNoQuestion: React.FC<YesNoQuestionProps> = ({
           }}
           className={`flex-1 max-w-xs px-6 sm:px-8 py-5 sm:py-6 rounded-2xl border-2 transition-all duration-300 ${
             isNoSelected
-              ? 'border-rose-400 dark:border-rose-400 bg-gradient-to-br from-rose-500/15 via-pink-500/15 to-rose-500/15 backdrop-blur-md shadow-[0_0_28px_rgba(244,114,182,0.35)] scale-[1.02]'
-              : 'border-white/70 dark:border-white/15 bg-white/35 dark:bg-white/[0.05] backdrop-blur-md hover:border-rose-300 hover:bg-white/65 dark:hover:bg-white/10 hover:shadow-[0_8px_24px_rgba(244,114,182,0.18)] active:scale-[0.98]'
+              ? 'border-rose-400 dark:border-rose-400 bg-white/60 dark:bg-white/[0.08] bg-gradient-to-br from-rose-500/15 via-pink-500/15 to-rose-500/15 shadow-[0_0_28px_rgba(244,114,182,0.35)] scale-[1.02]'
+              : 'border-white/70 dark:border-white/15 bg-white/55 dark:bg-white/[0.08] hover:border-rose-300 hover:bg-white/65 dark:hover:bg-white/10 hover:shadow-[0_8px_24px_rgba(244,114,182,0.18)] active:scale-[0.98]'
           } ${animatingSegment === noOption.letterSegment ? 'animate-[selection-celebrate_0.6s_ease-out]' : ''}`}
         >
           <div className="text-center space-y-2">
@@ -70,8 +70,8 @@ export const YesNoQuestion: React.FC<YesNoQuestionProps> = ({
           }}
           className={`flex-1 max-w-xs px-6 sm:px-8 py-5 sm:py-6 rounded-2xl border-2 transition-all duration-300 ${
             isYesSelected
-              ? 'border-rose-400 dark:border-rose-400 bg-gradient-to-br from-rose-500/15 via-pink-500/15 to-rose-500/15 backdrop-blur-md shadow-[0_0_28px_rgba(244,114,182,0.35)] scale-[1.02]'
-              : 'border-white/70 dark:border-white/15 bg-white/35 dark:bg-white/[0.05] backdrop-blur-md hover:border-rose-300 hover:bg-white/65 dark:hover:bg-white/10 hover:shadow-[0_8px_24px_rgba(244,114,182,0.18)] active:scale-[0.98]'
+              ? 'border-rose-400 dark:border-rose-400 bg-white/60 dark:bg-white/[0.08] bg-gradient-to-br from-rose-500/15 via-pink-500/15 to-rose-500/15 shadow-[0_0_28px_rgba(244,114,182,0.35)] scale-[1.02]'
+              : 'border-white/70 dark:border-white/15 bg-white/55 dark:bg-white/[0.08] hover:border-rose-300 hover:bg-white/65 dark:hover:bg-white/10 hover:shadow-[0_8px_24px_rgba(244,114,182,0.18)] active:scale-[0.98]'
           } ${animatingSegment === yesOption.letterSegment ? 'animate-[selection-celebrate_0.6s_ease-out]' : ''}`}
         >
           <div className="text-center space-y-2">
@@ -88,4 +88,4 @@ export const YesNoQuestion: React.FC<YesNoQuestionProps> = ({
       </div>
     </div>
   );
-};
+});

@@ -38,7 +38,7 @@ export function LoveLetter({ letterSegments, onContinue }: LoveLetterProps) {
               </div>
             </div>
 
-            <div className="bg-white/45 dark:bg-white/[0.06] backdrop-blur-md rounded-2xl p-6 sm:p-8 border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none">
+            <div className="bg-white/45 dark:bg-white/[0.09] rounded-2xl p-6 sm:p-8 border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none">
               <div className="prose prose-lg max-w-none leading-relaxed space-y-6">
                 <p
                   className="text-xl font-serif text-rose-900 dark:text-rose-200 mb-6 font-medium animate-[fadeIn_0.6s_ease-out]"

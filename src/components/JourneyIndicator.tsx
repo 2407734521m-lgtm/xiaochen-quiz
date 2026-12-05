@@ -114,7 +114,7 @@ export const JourneyIndicator: React.FC<JourneyIndicatorProps> = ({ currentStep,
   }, [canNavigate, currentIndex]);
 
   return (
-    <div className="sticky top-0 z-50 bg-white/50 dark:bg-gray-900/60 backdrop-blur-xl border-b border-rose-200/30 dark:border-white/10 shadow-sm transition-colors duration-500">
+    <div className="sticky top-0 z-50 bg-white/75 dark:bg-gray-900/80 border-b border-rose-200/30 dark:border-white/10 shadow-sm transition-colors duration-500">
       <div className="flex items-center justify-center gap-2 py-3 relative">
         {STEPS.map((step, index) => {
           const isCompleted = canNavigate || index < currentIndex;
@@ -175,7 +175,7 @@ export const JourneyIndicator: React.FC<JourneyIndicatorProps> = ({ currentStep,
             <span className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
               Q{progress.current}/{progress.total}
             </span>
-            <div className="flex-1 h-1.5 bg-white/60 dark:bg-gray-700/60 backdrop-blur-sm rounded-full overflow-hidden">
+            <div className="flex-1 h-1.5 bg-white/60 dark:bg-gray-700/60 rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-rose-400 via-pink-500 to-fuchsia-400 rounded-full shadow-[0_0_10px_rgba(244,114,182,0.55)] transition-all duration-500 ease-out"
                 style={{ width: `${(progress.current / progress.total) * 100}%` }}

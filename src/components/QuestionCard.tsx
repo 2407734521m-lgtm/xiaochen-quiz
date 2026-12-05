@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { memo, useMemo } from 'react';
 import { questionVariants } from '../styles/questionVariants';
 import { AuroraBackground } from './AuroraBackground';
 import { GlassCard } from './GlassCard';
 import GradientText from './reactbits/GradientText';
+
+const MemoGradientText = memo(GradientText);
 
 interface QuestionCardProps {
   questionText: string;
@@ -16,8 +18,15 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   children,
 }) => {
   const variant = designVariant ? questionVariants[designVariant] : null;
-  const aurora = variant?.aurora ?? (['#fda4af', '#f9a8d4', '#fecdd3'] as [string, string, string]);
-  const textGradient = variant?.textGradient ?? ['#e11d48', '#ec4899', '#fb7185'];
+  // 颜色数组保持引用稳定，AuroraBackground / GradientText 的 memo 才能生效
+  const aurora = useMemo(
+    () => variant?.aurora ?? (['#fda4af', '#f9a8d4', '#fecdd3'] as [string, string, string]),
+    [variant],
+  );
+  const textGradient = useMemo(
+    () => variant?.textGradient ?? ['#e11d48', '#ec4899', '#fb7185'],
+    [variant],
+  );
 
   return (
     <div className={`min-h-screen flex items-center justify-center ${variant?.background ?? 'bg-gradient-to-br from-rose-100 via-pink-50 to-rose-200 dark:from-slate-950 dark:via-gray-900 dark:to-slate-950'} px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative overflow-hidden transition-colors duration-500`}>
@@ -27,13 +36,13 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         <GlassCard variant={variant} innerClassName="min-h-[460px] sm:min-h-[520px] flex flex-col justify-center">
           <div className="space-y-6 sm:space-y-8 w-full">
             <h2 className="text-center leading-tight">
-              <GradientText
+              <MemoGradientText
                 colors={textGradient}
                 animationSpeed={6}
                 className="text-2xl sm:text-3xl lg:text-4xl font-bold"
               >
                 {questionText}
-              </GradientText>
+              </MemoGradientText>
             </h2>
 
             {/* 渐变分隔线 */}

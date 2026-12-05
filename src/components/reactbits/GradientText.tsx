@@ -134,13 +134,17 @@ export default function GradientText({
       root.style.setProperty('--gt-gradient', image);
     };
 
+    let lastPaint = 0;
     const tick = (now: number) => {
       raf = 0;
       if (!alive) return;
       const s = settingsRef.current!;
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
-      const paused = reduce || (s.pauseOnHover && state.inside);
+      // 性能：页面隐藏或交互忙碌（拖动/转场）时冻结渐变，不再每帧重绘文字
+      const busy =
+        document.hidden || document.documentElement.classList.contains('quiz-busy');
+      const paused = reduce || busy || (s.pauseOnHover && state.inside);
       if (!paused) state.time += dt;
       const target = s.followPointer && state.inside ? 1 : 0;
       state.pull += (target - state.pull) * (1 - Math.exp(-dt * 6));
@@ -149,9 +153,14 @@ export default function GradientText({
       state.vy += ((state.y - state.py) * stiffness - state.vy * 2 * Math.sqrt(stiffness)) * dt;
       state.px += state.vx * dt;
       state.py += state.vy * dt;
-      paint();
+      // 性能：渐变动画很慢，限到约 30fps 重绘即可，肉眼无差别
+      if (!paused && now - lastPaint >= 33) {
+        lastPaint = now;
+        paint();
+      }
       const settling = Math.abs(state.pull - target) > 0.001 || Math.abs(state.vx) + Math.abs(state.vy) > 0.001;
-      if (!state.visible || (paused && !settling)) return;
+      // busy 期间保持 rAF 轮询（只查 class、不绘制），busy 结束自动恢复动画
+      if (!state.visible || (paused && !settling && !busy)) return;
       raf = requestAnimationFrame(tick);
     };
 

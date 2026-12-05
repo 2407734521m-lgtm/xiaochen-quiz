@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { SliderQuestion as SliderQuestionType } from '../types/Question';
 
 /** 按分数区间生成回信句（至少 4 个区间） */
@@ -16,44 +16,81 @@ interface SliderQuestionProps {
   onAnswer: (letterSegment: string, raw: string) => void;
 }
 
+/**
+ * 性能隔离：拖动中只更新数字节点的 textContent（rAF 合并），不走 React state，
+ * 父级 QuestionCard/GlassCard 全程不重渲染、不触发进度提交；
+ * 松手（pointerup / 原生 change / 失焦 / 卸载）时才把值写回答题状态。
+ */
 export const SliderQuestion: React.FC<SliderQuestionProps> = ({ question, rawAnswer, onAnswer }) => {
   const min = question.min ?? 0;
   const max = question.max ?? 100;
   const initial = rawAnswer !== null && rawAnswer !== '' ? Number(rawAnswer) : 80;
-  const [value, setValue] = useState<number>(Number.isFinite(initial) ? initial : 80);
-  const emittedRef = useRef(false);
+  const startValue = Number.isFinite(initial) ? initial : 80;
+
+  const valueRef = useRef(startValue);
+  const committedRef = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const numberRef = useRef<HTMLSpanElement>(null);
+  const rafRef = useRef(0);
+  const onAnswerRef = useRef(onAnswer);
+  onAnswerRef.current = onAnswer;
+
+  const commit = () => {
+    const v = valueRef.current;
+    if (committedRef.current === v) return;
+    committedRef.current = v;
+    onAnswerRef.current(sliderLetterSegment(v), String(v));
+  };
 
   // 首次进入时把初始分数记为答案，保证「下一题」可用且分数必有
   useEffect(() => {
-    if (!emittedRef.current) {
-      emittedRef.current = true;
-      onAnswer(sliderLetterSegment(value), String(value));
-    }
+    commit();
+    // 原生 change 在松手时才触发（React onChange 等同 input，不能用它提交）
+    const el = inputRef.current;
+    el?.addEventListener('change', commit);
+    return () => {
+      el?.removeEventListener('change', commit);
+      cancelAnimationFrame(rafRef.current);
+      commit();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const v = Number(e.target.value);
-    setValue(v);
-    onAnswer(sliderLetterSegment(v), String(v));
+  const handleInput = (e: React.FormEvent<HTMLInputElement>) => {
+    const v = Number((e.target as HTMLInputElement).value);
+    valueRef.current = v;
+    if (!rafRef.current) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = 0;
+        if (numberRef.current) numberRef.current.textContent = String(valueRef.current);
+      });
+    }
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6 bg-white/35 dark:bg-white/[0.05] backdrop-blur-md rounded-3xl border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none px-5 py-6 sm:px-8">
+    <div className="space-y-5 sm:space-y-6 bg-white/55 dark:bg-white/[0.08] rounded-3xl border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none px-5 py-6 sm:px-8">
       <div className="text-center">
-        <span className="text-7xl sm:text-8xl font-bold bg-gradient-to-br from-rose-600 via-pink-500 to-rose-600 bg-clip-text text-transparent tabular-nums">
-          {value}
+        <span
+          ref={numberRef}
+          className="text-7xl sm:text-8xl font-bold bg-gradient-to-br from-rose-600 via-pink-500 to-rose-600 bg-clip-text text-transparent tabular-nums"
+        >
+          {startValue}
         </span>
         <span className="text-2xl sm:text-3xl font-bold text-rose-500 ml-1">分</span>
       </div>
 
       <input
+        ref={inputRef}
         type="range"
         min={min}
         max={max}
         step={1}
-        value={value}
-        onChange={handleChange}
+        defaultValue={startValue}
+        onInput={handleInput}
+        onPointerUp={commit}
+        onPointerCancel={commit}
+        onKeyUp={commit}
+        onBlur={commit}
         aria-label={question.question}
         className="w-full h-3 rounded-full appearance-none cursor-pointer bg-gradient-to-r from-rose-200 via-pink-300 to-rose-500 accent-rose-500"
       />

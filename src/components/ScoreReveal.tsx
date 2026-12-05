@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { config } from '../../config/config';
 import { questionVariants } from '../styles/questionVariants';
 import { AuroraBackground } from './AuroraBackground';
@@ -13,27 +13,23 @@ interface ScoreRevealProps {
 
 export function ScoreReveal({ onContinue, score = 100 }: ScoreRevealProps) {
   const target = Math.max(0, Math.min(100, Math.round(score)));
-  const [displayScore, setDisplayScore] = useState(0);
+  const scoreRef = useRef<HTMLSpanElement>(null);
   const variant = questionVariants['gradient-rose']!;
 
+  // 性能：数字滚动直接写 textContent（rAF），不再每 33ms setState 重渲染整卡
   useEffect(() => {
-    const duration = 2000; // 2 seconds
-    const steps = 60;
-    const increment = target / steps;
-    const stepTime = duration / steps;
-    let current = 0;
-
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= target) {
-        setDisplayScore(target);
-        clearInterval(timer);
-      } else {
-        setDisplayScore(Math.round(current));
-      }
-    }, stepTime);
-
-    return () => clearInterval(timer);
+    const duration = 2000;
+    let raf = 0;
+    let start = 0;
+    const tick = (now: number) => {
+      if (!start) start = now;
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      if (scoreRef.current) scoreRef.current.textContent = String(Math.round(target * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [target]);
 
   return (
@@ -54,7 +50,7 @@ export function ScoreReveal({ onContinue, score = 100 }: ScoreRevealProps) {
                     animationSpeed={5}
                     className="text-8xl sm:text-9xl font-bold tabular-nums"
                   >
-                    {displayScore}
+                    <span ref={scoreRef}>0</span>
                     <span className="text-4xl sm:text-5xl">分</span>
                   </GradientText>
                 </div>
@@ -71,7 +67,7 @@ export function ScoreReveal({ onContinue, score = 100 }: ScoreRevealProps) {
               {config.scoreReveal.title}
             </h1>
 
-            <div className="bg-white/40 dark:bg-white/[0.06] backdrop-blur-md rounded-2xl p-6 border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none mb-8">
+            <div className="bg-white/60 dark:bg-white/[0.09] rounded-2xl p-6 border border-white/60 dark:border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-none mb-8">
               <p className="text-lg sm:text-xl text-rose-900 dark:text-rose-100 leading-relaxed font-medium">
                 {config.scoreReveal.message}
               </p>

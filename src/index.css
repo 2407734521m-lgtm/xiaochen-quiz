@@ -139,6 +139,22 @@ body {
   100% { transform: translate(-10vw, -4vh) scale(1); }
 }
 
+/* 性能：交互/转场期间（html.quiz-busy）暂停极光动画并把玻璃折射降级为普通毛玻璃，
+   避免 backdrop-filter 在背景每帧变化时全卡重算；静止后自动恢复，静态观感不变 */
+html.quiz-busy .aurora-blob,
+html.quiz-busy .aurora-float,
+html.quiz-hidden .aurora-blob,
+html.quiz-hidden .aurora-float {
+  animation-play-state: paused !important;
+}
+html.quiz-busy .glass-surface {
+  /* 拖动/转场中连普通毛玻璃也关掉：子内容每帧重绘会连带重算 backdrop-filter；
+     临时提高底色不透明度补偿，极光此时已暂停，观感差异极小，静止后恢复折射 */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: light-dark(hsl(0 0% 100% / 0.44), hsl(0 0% 0% / 0.44)) !important;
+}
+
 /* 玻璃风滑杆：渐变轨道 + 玫瑰渐变圆钮 */
 input[type='range'] {
   -webkit-appearance: none;
