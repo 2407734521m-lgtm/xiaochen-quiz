@@ -78,9 +78,43 @@ export function buildPayload(args: {
   };
 }
 
+/** Supabase 直连 RPC（兜底通道）：api 代理不可达时改走这里。 */
+const FALLBACK_API_URL =
+  'https://ldypnxxxgscibopgiaso.supabase.co/rest/v1/rpc/couple_quiz_submit';
+
+/** 单通道超时：主通道卡住时尽快切兜底，不让提交悬着。 */
+const POST_TIMEOUT_MS = 8000;
+
+function postOnce(url: string, anonKey: string, body: unknown): Promise<void> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), POST_TIMEOUT_MS);
+  return fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: anonKey,
+      Authorization: `Bearer ${anonKey}`,
+    },
+    body: JSON.stringify(body),
+    signal: controller.signal,
+  }).then(
+    (res) => {
+      clearTimeout(timer);
+      if (!res.ok) throw new Error(`quiz submit ${res.status}`);
+    },
+    (err: unknown) => {
+      clearTimeout(timer);
+      throw err;
+    },
+  );
+}
+
 /**
- * 把进度/结果发到后端 RPC（couple_quiz_submit）。
- * fire-and-forget：失败静默（本地备份仍在），绝不阻断答题。
+ * 把进度/结果发到后端 RPC（couple_quiz_submit），双通道：
+ * 先 POST VITE_QUIZ_API_URL（api.qianzhi.pw 代理，国内可达性更好），
+ * 网络错误/超时/非 2xx 时自动改 POST Supabase 直连兜底。
+ * 两通道同一 anon key、同一 body，后端按会话 id upsert，重复提交无副作用。
+ * fire-and-forget：全部失败也静默（本地备份仍在），绝不阻断答题。
  * 注意：fetch 是真 Promise，但仍按 .then(()=>undefined,()=>undefined) 收尾，
  * 避免未处理拒绝；不要写成裸 void 丢弃。
  */
@@ -89,9 +123,14 @@ function postToBackend(
   status: 'in_progress' | 'completed',
   currentIndex: number,
 ): void {
-  const apiUrl = import.meta.env.VITE_QUIZ_API_URL as string | undefined;
+  const primaryUrl = import.meta.env.VITE_QUIZ_API_URL as string | undefined;
+  const fallbackUrl =
+    (import.meta.env.VITE_QUIZ_API_URL_FALLBACK as string | undefined) || FALLBACK_API_URL;
   const anonKey = import.meta.env.VITE_QUIZ_ANON_KEY as string | undefined;
-  if (!apiUrl || !anonKey) return;
+  if (!anonKey) return;
+
+  const urls = [...new Set([primaryUrl, fallbackUrl].filter((u): u is string => !!u))];
+  if (urls.length === 0) return;
 
   const body = {
     p_id: getSessionId(),
@@ -105,15 +144,16 @@ function postToBackend(
     p_answers: payload.answers,
   };
 
-  fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
-    },
-    body: JSON.stringify(body),
-  }).then(
+  const attempt = (index: number): Promise<void> => {
+    const url = urls[index];
+    if (!url) return Promise.reject(new Error('no quiz api url'));
+    return postOnce(url, anonKey, body).catch((err: unknown) => {
+      if (index + 1 < urls.length) return attempt(index + 1);
+      throw err;
+    });
+  };
+
+  attempt(0).then(
     () => undefined,
     () => undefined,
   );
